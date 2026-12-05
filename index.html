@@ -1,0 +1,750 @@
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Clipboard,
+  Clapperboard,
+  Clock3,
+  Copy,
+  Film,
+  Gauge,
+  Menu,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  WandSparkles,
+  X,
+  Zap,
+} from 'lucide-react';
+import { Bolt Database } from '@/lib/supabase';
+
+type Plan = {
+  name: string;
+  amount: number;
+  interval: string;
+  description: string;
+  features: string[];
+  featured?: boolean;
+};
+
+const plans: Plan[] = [
+  {
+    name: 'Weekly Pass',
+    amount: 15,
+    interval: 'week',
+    description: 'Everything you need to ship content all week.',
+    features: [
+      'Unlimited 1080p video generations',
+      'Fast rendering',
+      'Commercial rights',
+      'No watermark',
+    ],
+  },
+  {
+    name: 'Monthly Pro',
+    amount: 25,
+    interval: 'month',
+    description: 'The full creative engine for serious creators.',
+    featured: true,
+    features: [
+      'Unlimited 4K video generations',
+      'Priority GPU speed',
+      'Commercial rights',
+      'All AI styles unlocked',
+      '24/7 support',
+    ],
+  },
+];
+
+const aspectRatios = ['16:9', '9:16', '1:1'];
+const styles = ['Cinematic', 'Anime', 'Realistic', '3D Render'];
+
+function App() {
+  const [prompt, setPrompt] = useState('');
+  const [aspectRatio, setAspectRatio] = useState('16:9');
+  const [style, setStyle] = useState('Cinematic');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [paymentPlan, setPaymentPlan] = useState<Plan | null>(null);
+  const [transactionId, setTransactionId] = useState('');
+  const [paymentStatus, setPaymentStatus] = useState('');
+  const [copied, setCopied] = useState(false);
+  const pricingRef = useRef<HTMLElement>(null);
+  const studioRef = useRef<HTMLElement>(null);
+
+  const scrollTo = (
+    section: 'features' | 'how-it-works' | 'pricing' | 'studio',
+  ) => {
+    document
+      .getElementById(section)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    setMobileMenuOpen(false);
+  };
+
+  const openPlan = (plan: Plan) => {
+    setPaymentPlan(plan);
+    setTransactionId('');
+    setPaymentStatus('');
+    setCopied(false);
+  };
+
+  const closePayment = () => {
+    setPaymentPlan(null);
+    setPaymentStatus('');
+  };
+
+  const copyWallet = async () => {
+    await navigator.clipboard.writeText(
+      'TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg',
+    );
+
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  const submitPayment = async () => {
+    if (!paymentPlan) return;
+
+    setPaymentStatus('Payment not received');
+
+    if (Bolt Database) {
+      await supabase.from('payment_submissions').insert({
+        plan_name: paymentPlan.name,
+        amount_usdt: paymentPlan.amount,
+        transaction_id: transactionId.trim() || 'Not provided',
+        wallet_address: 'TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg',
+        status: 'payment_not_received',
+      });
+    }
+  };
+
+  const handleCreateVideo = (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+
+    pricingRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
+
+  useEffect(() => {
+    document.body.style.overflow = paymentPlan ? 'hidden' : '';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [paymentPlan]);
+
+  return (
+    <div className="app-shell">
+      <div className="ambient ambient-left" />
+      <div className="ambient ambient-right" />
+
+      <header className="site-header">
+        <div className="container nav-wrap">
+          <button
+            className="brand"
+            onClick={() => scrollTo('studio')}
+            aria-label="Go to VidMake home"
+          >
+            <span className="brand-mark">
+              <Clapperboard size={19} strokeWidth={2.4} />
+              <Sparkles size={11} className="brand-spark" />
+            </span>
+
+            <span>
+              VidMake<span className="brand-dot">.io</span>
+            </span>
+          </button>
+
+          <nav className={`main-nav ${mobileMenuOpen ? 'nav-open' : ''}`}>
+            <button onClick={() => scrollTo('features')}>Features</button>
+            <button onClick={() => scrollTo('how-it-works')}>
+              How it Works
+            </button>
+            <button onClick={() => scrollTo('pricing')}>Pricing</button>
+          </nav>
+
+          <button
+            className="button button-small button-outline nav-cta"
+            onClick={handleCreateVideo}
+          >
+            Create Video <ArrowRight size={15} />
+          </button>
+
+          <button
+            className="menu-button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero container" id="studio" ref={studioRef}>
+          <div className="hero-copy">
+            <div className="eyebrow">
+              <span className="eyebrow-dot" />
+              AI VIDEO STUDIO
+              <span className="eyebrow-line" />
+            </div>
+
+            <h1>
+              Turn text & ideas into{' '}
+              <span>stunning AI videos</span> in seconds.
+            </h1>
+
+            <p className="hero-subtitle">
+              Create viral reels, ads, and cinematic clips effortlessly with
+              VidMake.io.
+            </p>
+
+            <div className="hero-proof">
+              <div className="avatar-stack">
+                <span>AK</span>
+                <span>JM</span>
+                <span>RL</span>
+                <span>+</span>
+              </div>
+
+              <div>
+                <div className="stars">
+                  <Star size={13} fill="currentColor" />
+                  <Star size={13} fill="currentColor" />
+                  <Star size={13} fill="currentColor" />
+                  <Star size={13} fill="currentColor" />
+                  <Star size={13} fill="currentColor" />
+                </div>
+
+                <strong>Loved by 12,000+ creators</strong>
+              </div>
+            </div>
+          </div>
+
+          <div className="studio-card" id="generator">
+            <div className="studio-glow" />
+
+            <div className="studio-topline">
+              <div>
+                <span className="live-indicator" />
+                <span>Generator Studio</span>
+              </div>
+
+              <span className="studio-version">
+                v2.4 <ChevronDown size={14} />
+              </span>
+            </div>
+
+            <div className="prompt-label">
+              <span>Describe your video</span>
+              <span className="prompt-hint">Powered by VidMake AI</span>
+            </div>
+
+            <textarea
+              value={prompt}
+              onChange={(event) => setPrompt(event.target.value)}
+              placeholder="Describe the video you want to generate..."
+              rows={4}
+            />
+
+            <div className="studio-options">
+              <div className="option-group">
+                <span className="option-label">Aspect ratio</span>
+
+                <div className="segmented-control">
+                  {aspectRatios.map((ratio) => (
+                    <button
+                      key={ratio}
+                      className={aspectRatio === ratio ? 'selected' : ''}
+                      onClick={() => setAspectRatio(ratio)}
+                    >
+                      {ratio}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="option-group">
+                <span className="option-label">Visual style</span>
+
+                <div className="style-select">
+                  <WandSparkles size={14} />
+
+                  <select
+                    value={style}
+                    onChange={(event) => setStyle(event.target.value)}
+                  >
+                    {styles.map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
+                  </select>
+
+                  <ChevronDown size={14} />
+                </div>
+              </div>
+            </div>
+
+            <button
+              className="button button-primary create-button"
+              onClick={handleCreateVideo}
+            >
+              Create Video <Sparkles size={16} />
+            </button>
+
+            <div className="studio-footnote">
+              <ShieldCheck size={14} />
+              No credit card required to preview
+            </div>
+          </div>
+        </section>
+
+        <section className="marquee-strip">
+          <div className="container marquee-inner">
+            <span>GENERATE</span>
+            <span className="marquee-icon">✦</span>
+            <span>IMAGINE</span>
+            <span className="marquee-icon">✦</span>
+            <span>CREATE</span>
+            <span className="marquee-icon">✦</span>
+            <span>SHARE</span>
+            <span className="marquee-icon">✦</span>
+            <span>GENERATE</span>
+          </div>
+        </section>
+
+        <section className="section container" id="features">
+          <div className="section-heading">
+            <div>
+              <div className="eyebrow">
+                WHY VIDMAKE
+                <span className="eyebrow-line" />
+              </div>
+
+              <h2>
+                Everything you need to <span>make noise.</span>
+              </h2>
+            </div>
+
+            <p>
+              From your first idea to your final export, VidMake turns the
+              heavy lifting into a creative shortcut.
+            </p>
+          </div>
+
+          <div className="feature-grid">
+            <article className="feature-card feature-card-lavender">
+              <div className="feature-icon">
+                <WandSparkles size={20} />
+              </div>
+
+              <span className="feature-number">01 / 03</span>
+
+              <h3>Text-to-Video AI</h3>
+
+              <p>
+                Bring your wildest ideas to life with a single prompt. Our AI
+                understands your vision and makes it move.
+              </p>
+
+              <div className="feature-visual prompt-visual">
+                <span className="visual-cursor" />
+                <span>cinematic / dreamy / wide shot</span>
+                <Sparkles size={13} />
+              </div>
+            </article>
+
+            <article className="feature-card feature-card-blue">
+              <div className="feature-icon">
+                <Film size={20} />
+              </div>
+
+              <span className="feature-number">02 / 03</span>
+
+              <h3>4K Ultra-HD Export</h3>
+
+              <p>
+                Make every pixel count. Export studio-quality videos ready for
+                any screen, from feed to cinema.
+              </p>
+
+              <div className="feature-visual resolution-visual">
+                <span>4K</span>
+                <span>ULTRA HD</span>
+                <span className="resolution-check">
+                  <Check size={12} />
+                </span>
+              </div>
+            </article>
+
+            <article className="feature-card feature-card-dark">
+              <div className="feature-icon">
+                <Gauge size={20} />
+              </div>
+
+              <span className="feature-number">03 / 03</span>
+
+              <h3>Fast Rendering</h3>
+
+              <p>
+                Don't wait for your imagination. Our priority GPU network gets
+                your video from idea to done, fast.
+              </p>
+
+              <div className="feature-visual speed-visual">
+                <Zap size={18} fill="currentColor" />
+                <span>Rendering at light speed</span>
+
+                <div className="speed-bar">
+                  <span />
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section className="section how-section" id="how-it-works">
+          <div className="container">
+            <div className="section-heading centered">
+              <div>
+                <div className="eyebrow">
+                  FROM THOUGHT TO MOTION
+                  <span className="eyebrow-line" />
+                </div>
+
+                <h2>
+                  Create your next <span>masterpiece.</span>
+                </h2>
+              </div>
+
+              <p>
+                Three simple steps between a blank page and a video people
+                remember.
+              </p>
+            </div>
+
+            <div className="steps-grid">
+              <div className="step">
+                <span className="step-count">01</span>
+
+                <div className="step-icon">
+                  <Clipboard size={22} />
+                </div>
+
+                <h3>Write your idea</h3>
+
+                <p>Describe the story, mood, and moment you want to see.</p>
+              </div>
+
+              <div className="step-connector" />
+
+              <div className="step">
+                <span className="step-count">02</span>
+
+                <div className="step-icon">
+                  <Sparkles size={22} />
+                </div>
+
+                <h3>Make it yours</h3>
+
+                <p>
+                  Pick a style, format, and visual direction that feels like
+                  you.
+                </p>
+              </div>
+
+              <div className="step-connector" />
+
+              <div className="step">
+                <span className="step-count">03</span>
+
+                <div className="step-icon">
+                  <Play size={22} fill="currentColor" />
+                </div>
+
+                <h3>Press play</h3>
+
+                <p>
+                  Watch your idea render, then export and share it anywhere.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="section pricing-section container"
+          id="pricing"
+          ref={pricingRef}
+        >
+          <div className="section-heading pricing-heading">
+            <div>
+              <div className="eyebrow">
+                SIMPLE, FAIR PRICING
+                <span className="eyebrow-line" />
+              </div>
+
+              <h2>
+                Start creating <span>today.</span>
+              </h2>
+            </div>
+
+            <p>
+              Choose the pace that fits your creative flow. Upgrade anytime, no
+              hidden fees.
+            </p>
+          </div>
+
+          <div className="pricing-grid">
+            {plans.map((plan) => (
+              <article
+                className={`plan-card ${
+                  plan.featured ? 'plan-featured' : ''
+                }`}
+                key={plan.name}
+              >
+                {plan.featured && (
+                  <div className="offer-badge">
+                    SAVE 58% <span>— LIMITED OFFER</span>
+                  </div>
+                )}
+
+                <div className="plan-top">
+                  <div>
+                    <span className="plan-kicker">
+                      {plan.featured
+                        ? 'FOR PRO CREATORS'
+                        : 'FOR WEEKLY MOMENTUM'}
+                    </span>
+
+                    <h3>{plan.name}</h3>
+                  </div>
+
+                  <div className="plan-orb">
+                    {plan.featured ? (
+                      <Sparkles size={18} />
+                    ) : (
+                      <Clock3 size={18} />
+                    )}
+                  </div>
+                </div>
+
+                <p className="plan-description">{plan.description}</p>
+
+                <div className="price-line">
+                  {plan.featured && (
+                    <span className="old-price">$60</span>
+                  )}
+
+                  <span className="price">${plan.amount}</span>
+                  <span className="price-period">/ {plan.interval}</span>
+                </div>
+
+                <div className="plan-divider" />
+
+                <ul>
+                  {plan.features.map((feature) => (
+                    <li key={feature}>
+                      <span>
+                        <Check size={13} />
+                      </span>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+
+                <button
+                  className={`button ${
+                    plan.featured ? 'button-primary' : 'button-light'
+                  } plan-button`}
+                  onClick={() => openPlan(plan)}
+                >
+                  {plan.featured ? 'Buy Monthly Plan' : 'Buy Weekly Plan'}
+                  <ArrowRight size={16} />
+                </button>
+
+                <div className="secure-note">
+                  <ShieldCheck size={13} />
+                  Secure USDT payment
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="bottom-cta">
+          <div className="container bottom-cta-inner">
+            <div>
+              <div className="eyebrow">
+                YOUR NEXT IDEA IS WAITING
+                <span className="eyebrow-line" />
+              </div>
+
+              <h2>
+                Make something <span>impossible to ignore.</span>
+              </h2>
+            </div>
+
+            <button
+              className="button button-primary"
+              onClick={handleCreateVideo}
+            >
+              Start creating <ArrowRight size={17} />
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="container footer-inner">
+          <button className="brand" onClick={() => scrollTo('studio')}>
+            <span className="brand-mark">
+              <Clapperboard size={19} strokeWidth={2.4} />
+              <Sparkles size={11} className="brand-spark" />
+            </span>
+
+            <span>
+              VidMake<span className="brand-dot">.io</span>
+            </span>
+          </button>
+
+          <span>AI video creation, reimagined.</span>
+          <span>© 2025 VidMake.io</span>
+        </div>
+      </footer>
+
+      {paymentPlan && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closePayment();
+            }
+          }}
+        >
+          <div
+            className="payment-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-title"
+          >
+            <button
+              className="modal-close"
+              onClick={closePayment}
+              aria-label="Close payment window"
+            >
+              <X size={19} />
+            </button>
+
+            <div className="payment-heading">
+              <span className="payment-icon">
+                <Zap size={18} fill="currentColor" />
+              </span>
+
+              <div>
+                <span className="modal-kicker">COMPLETE YOUR ORDER</span>
+
+                <h2 id="payment-title">
+                  Pay for {paymentPlan.name}
+                </h2>
+              </div>
+
+              <div className="modal-amount">
+                <strong>{paymentPlan.amount} USDT</strong>
+                <span>/ {paymentPlan.interval}</span>
+              </div>
+            </div>
+
+            <div className="payment-content">
+              <div className="qr-panel">
+                <span className="qr-label">SCAN TO PAY WITH USDT</span>
+
+                <div className="qr-frame">
+                  <img
+                    src="/qr-image-1796485506929.jpeg"
+                    alt="USDT payment QR code"
+                  />
+                </div>
+
+                <span className="qr-caption">
+                  Open your wallet app and scan
+                </span>
+              </div>
+
+              <div className="payment-fields">
+                <div className="field-label">USDT wallet address</div>
+
+                <div className="wallet-field">
+                  <code>
+                    TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg
+                  </code>
+
+                  <button
+                    onClick={copyWallet}
+                    aria-label="Copy USDT wallet address"
+                  >
+                    {copied ? <Check size={17} /> : <Copy size={17} />}
+                  </button>
+                </div>
+
+                {copied && (
+                  <div className="copied-note">
+                    Wallet address copied
+                  </div>
+                )}
+
+                <label
+                  className="field-label"
+                  htmlFor="transaction-id"
+                >
+                  Transaction ID <span>(optional)</span>
+                </label>
+
+                <input
+                  id="transaction-id"
+                  value={transactionId}
+                  onChange={(event) =>
+                    setTransactionId(event.target.value)
+                  }
+                  placeholder="Enter Transaction ID / TxID"
+                />
+
+                <button
+                  className="button button-primary confirm-button"
+                  onClick={submitPayment}
+                >
+                  Confirm Payment <ArrowRight size={16} />
+                </button>
+
+                {paymentStatus && (
+                  <div className="payment-status">
+                    <span className="status-dot" />
+
+                    <div>
+                      <strong>{paymentStatus}</strong>
+
+                      <p>
+                        We couldn't detect a matching payment yet. Please
+                        check your TxID and try again.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <ShieldCheck size={14} />
+              Your payment details are encrypted and handled securely
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
