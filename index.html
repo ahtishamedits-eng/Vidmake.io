@@ -204,11 +204,11 @@
         <div class="plan-price">$15 <span>/ week</span></div>
         <ul class="plan-list">
           <li>✓ <strong>3 Videos Daily</strong> generation limit</li>
-          <li>✓ 1080p Full HD Exports</li>
+          <li>✓ Generated in <strong>Ultra HD</strong> quality</li>
+          <li>✓ Only <strong>15 MB</strong> per video size</li>
           <li>✓ No Watermark</li>
-          <li>✓ Standard GPU Queue</li>
         </ul>
-        <button class="plan-btn" onclick="startCheckout('Weekly Pass', 15, '3 Videos Daily')">Select Weekly Pass</button>
+        <button class="plan-btn" onclick="startCheckout('Weekly Pass', 15, '3 Videos Daily • Ultra HD • 15 MB Video Size')">Select Weekly Pass</button>
       </div>
 
       <div class="plan-card featured">
@@ -217,11 +217,11 @@
         <div class="plan-price"><span class="old">$60</span>$25 <span>/ month</span></div>
         <ul class="plan-list">
           <li>✓ <strong>5 Videos Daily</strong> generation limit</li>
-          <li>✓ 4K Ultra HD & 60 FPS</li>
+          <li>✓ Generated in <strong>4K Quality</strong></li>
+          <li>✓ <strong>20 MB</strong> per video size</li>
           <li>✓ Priority Fast GPU Rendering</li>
-          <li>✓ Commercial Usage Rights</li>
         </ul>
-        <button class="plan-btn" onclick="startCheckout('Monthly Pro', 25, '5 Videos Daily')">Select Monthly Pro</button>
+        <button class="plan-btn" onclick="startCheckout('Monthly Pro', 25, '5 Videos Daily • 4K Quality • 20 MB Video Size')">Select Monthly Pro</button>
       </div>
     </div>
   </section>
@@ -266,7 +266,7 @@
       <div class="linked-account" id="linkedAccountText"></div>
 
       <div style="text-align:center; font-size:24px; font-weight:800; color:#fff;" id="payAmountText">$25.00 USDT</div>
-      <div class="plan-summary-note" id="payLimitText">Includes: 5 Videos Daily</div>
+      <div class="plan-summary-note" id="payLimitText">Includes: 5 Videos Daily • 4K Quality • 20 MB Video Size</div>
 
       <div class="qr-wrap">
         <img src="qr-image-1796485506929.jpeg" alt="USDT TRC20 QR Code" />
@@ -456,7 +456,7 @@
         openAuth('signup');
         return;
       }
-      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Activate <strong>Weekly Pass ($15 — 3 Videos Daily)</strong> or <strong>Monthly Pro ($25 — 5 Videos Daily)</strong> below to start rendering.`;
+      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Activate <strong>Weekly Pass ($15 — 3 Videos Daily, Ultra HD, 15 MB)</strong> or <strong>Monthly Pro ($25 — 5 Videos Daily, 4K Quality, 20 MB)</strong> below to start rendering.`;
       alertBox.style.display = 'block';
       document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
     }
