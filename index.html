@@ -93,6 +93,7 @@
       background: #2563eb; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
     }
     .plan-btn:hover { background: #1d4ed8; }
+    .plan-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
     /* Modals */
     .modal-backdrop {
@@ -232,7 +233,7 @@
         <button class="tab-btn" id="tabLogin" onclick="switchAuthTab('login')">Log In</button>
       </div>
       <h3 id="authHeading" style="margin-bottom:6px;">Create your VidMake.io account</h3>
-      <p style="font-size:12px; color:#94a3b8; margin-bottom:14px;">Your plan and generated videos will be saved to this email.</p>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:14px;">Your account is saved securely in the cloud across devices.</p>
 
       <div class="field" id="nameField">
         <label>Full Name</label>
@@ -244,7 +245,7 @@
       </div>
       <div class="field">
         <label>Password</label>
-        <input type="password" id="authPassword" placeholder="••••••••" />
+        <input type="password" id="authPassword" placeholder="At least 6 characters" />
       </div>
       <div class="pay-error" id="authError" style="margin-bottom:10px;"></div>
       <button class="plan-btn" id="authSubmitBtn" onclick="submitAuth()">Create Account & Continue</button>
@@ -282,18 +283,33 @@
     </div>
   </div>
 
-  <script>
-    let currentUser = JSON.parse(localStorage.getItem('vidmake_user') || 'null');
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      updateProfile,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAZjCJaAaylXRrQWnq2irOkSJF1DJZinrg",
+      authDomain: "vidmake-cd0a7.firebaseapp.com",
+      projectId: "vidmake-cd0a7",
+      storageBucket: "vidmake-cd0a7.firebasestorage.app",
+      messagingSenderId: "293113725482",
+      appId: "1:293113725482:web:4e27b17df69b0301827953",
+      measurementId: "G-3WG3PKM74V"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    let currentUser = null;
     let authMode = 'signup';
     let pendingPlan = null;
-
-    function getSavedAccounts() {
-      return JSON.parse(localStorage.getItem('vidmake_accounts') || '{}');
-    }
-
-    function saveAccounts(accounts) {
-      localStorage.setItem('vidmake_accounts', JSON.stringify(accounts));
-    }
 
     function renderAuthUI() {
       const header = document.getElementById('authHeader');
@@ -301,17 +317,25 @@
       if (currentUser) {
         header.innerHTML = `
           <div class="user-pill">● ${currentUser.email}</div>
-          <button class="btn-ghost" onclick="logoutUser()">Log Out</button>
+          <button class="btn-ghost" id="logoutBtn">Log Out</button>
         `;
+        document.getElementById('logoutBtn').addEventListener('click', logoutUser);
         status.textContent = `Account: ${currentUser.email} • Plan: Free (Upgrade Required)`;
       } else {
         header.innerHTML = `
-          <button class="btn-ghost" onclick="openAuth('login')">Log In</button>
-          <button class="btn-primary" onclick="openAuth('signup')">Sign Up</button>
+          <button class="btn-ghost" id="headerLoginBtn">Log In</button>
+          <button class="btn-primary" id="headerSignupBtn">Sign Up</button>
         `;
+        document.getElementById('headerLoginBtn').addEventListener('click', () => openAuth('login'));
+        document.getElementById('headerSignupBtn').addEventListener('click', () => openAuth('signup'));
         status.textContent = 'Account: Guest (Sign in required)';
       }
     }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user ? { name: user.displayName || '', email: user.email, uid: user.uid } : null;
+      renderAuthUI();
+    });
 
     function openAuth(mode) {
       switchAuthTab(mode);
@@ -334,67 +358,88 @@
         : 'Log In & Continue';
     }
 
-    function submitAuth() {
-      const name = document.getElementById('authName').value.trim();
-      const email = document.getElementById('authEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('authPassword').value;
-      const err = document.getElementById('authError');
-      const accounts = getSavedAccounts();
-
-      if (!email || !email.includes('@') || !email.includes('.')) {
-        err.textContent = 'Please enter a valid email address.';
-        err.style.display = 'block';
-        return;
-      }
-      if (pass.length < 4) {
-        err.textContent = 'Password must be at least 4 characters.';
-        err.style.display = 'block';
-        return;
-      }
-
-      if (authMode === 'signup') {
-        if (!name) {
-          err.textContent = 'Please enter your full name.';
-          err.style.display = 'block';
-          return;
-        }
-        if (accounts[email]) {
-          err.textContent = 'An account with this email already exists. Please switch to Log In.';
-          err.style.display = 'block';
-          return;
-        }
-        accounts[email] = { name, email, password: pass };
-        saveAccounts(accounts);
-        currentUser = { name, email };
-      } else {
-        const existing = accounts[email];
-        if (!existing) {
-          err.textContent = 'No account found with this email. Please create an account first.';
-          err.style.display = 'block';
-          return;
-        }
-        if (existing.password !== pass) {
-          err.textContent = 'Incorrect email or password. Please try again.';
-          err.style.display = 'block';
-          return;
-        }
-        currentUser = { name: existing.name, email: existing.email };
-      }
-
-      localStorage.setItem('vidmake_user', JSON.stringify(currentUser));
-      renderAuthUI();
-      closeModal('authModal');
-
-      if (pendingPlan) {
-        const plan = pendingPlan;
-        pendingPlan = null;
-        openPaymentModal(plan.name, plan.price);
+    function mapFirebaseError(code) {
+      switch (code) {
+        case 'auth/email-already-in-use':
+          return 'An account with this email already exists. Please switch to Log In.';
+        case 'auth/invalid-email':
+          return 'Please enter a valid email address.';
+        case 'auth/weak-password':
+          return 'Password must be at least 6 characters long.';
+        case 'auth/user-not-found':
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+          return 'Invalid email or password. Please check your credentials and try again.';
+        case 'auth/operation-not-allowed':
+          return 'Email/Password sign-in is not enabled yet in Firebase Authentication.';
+        case 'auth/network-request-failed':
+          return 'Network error. Please check your internet connection.';
+        default:
+          return 'Authentication failed. Please try again.';
       }
     }
 
-    function logoutUser() {
+    async function submitAuth() {
+      const name = document.getElementById('authName').value.trim();
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      const err = document.getElementById('authError');
+      const btn = document.getElementById('authSubmitBtn');
+
+      err.style.display = 'none';
+
+      if (!email) {
+        err.textContent = 'Please enter your email address.';
+        err.style.display = 'block';
+        return;
+      }
+      if (!pass || pass.length < 6) {
+        err.textContent = 'Password must be at least 6 characters.';
+        err.style.display = 'block';
+        return;
+      }
+      if (authMode === 'signup' && !name) {
+        err.textContent = 'Please enter your full name.';
+        err.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      const originalText = btn.textContent;
+      btn.textContent = authMode === 'signup' ? 'Creating account...' : 'Logging in...';
+
+      try {
+        if (authMode === 'signup') {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(cred.user, { displayName: name });
+          currentUser = { name, email: cred.user.email, uid: cred.user.uid };
+        } else {
+          const cred = await signInWithEmailAndPassword(auth, email, pass);
+          currentUser = { name: cred.user.displayName || '', email: cred.user.email, uid: cred.user.uid };
+        }
+
+        renderAuthUI();
+        closeModal('authModal');
+
+        if (pendingPlan) {
+          const plan = pendingPlan;
+          pendingPlan = null;
+          openPaymentModal(plan.name, plan.price);
+        }
+      } catch (e) {
+        err.textContent = mapFirebaseError(e.code);
+        err.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    async function logoutUser() {
+      try {
+        await signOut(auth);
+      } catch (_) {}
       currentUser = null;
-      localStorage.removeItem('vidmake_user');
       document.getElementById('studioAlert').style.display = 'none';
       renderAuthUI();
     }
@@ -445,6 +490,16 @@
     function closeModal(id) {
       document.getElementById(id).style.display = 'none';
     }
+
+    window.openAuth = openAuth;
+    window.switchAuthTab = switchAuthTab;
+    window.submitAuth = submitAuth;
+    window.logoutUser = logoutUser;
+    window.handleCreateVideo = handleCreateVideo;
+    window.startCheckout = startCheckout;
+    window.copyWallet = copyWallet;
+    window.confirmCryptoPayment = confirmCryptoPayment;
+    window.closeModal = closeModal;
 
     renderAuthUI();
   </script>
