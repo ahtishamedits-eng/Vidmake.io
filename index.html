@@ -269,7 +269,7 @@
       <div style="font-size:12px; color:#94a3b8;">USDT (TRC20) Deposit Address:</div>
       <div class="wallet-box">
         <span class="wallet-text" id="walletAddr">TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg</span>
-        <button class="copy-btn" onclick="copyWallet()">Copy</button>
+        <button class="copy-btn" onclick="copyWallet(event)">Copy</button>
       </div>
 
       <div class="field">
@@ -286,6 +286,14 @@
     let currentUser = JSON.parse(localStorage.getItem('vidmake_user') || 'null');
     let authMode = 'signup';
     let pendingPlan = null;
+
+    function getSavedAccounts() {
+      return JSON.parse(localStorage.getItem('vidmake_accounts') || '{}');
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem('vidmake_accounts', JSON.stringify(accounts));
+    }
 
     function renderAuthUI() {
       const header = document.getElementById('authHeader');
@@ -308,11 +316,13 @@
     function openAuth(mode) {
       switchAuthTab(mode);
       document.getElementById('authError').style.display = 'none';
+      document.getElementById('authPassword').value = '';
       document.getElementById('authModal').style.display = 'flex';
     }
 
     function switchAuthTab(mode) {
       authMode = mode;
+      document.getElementById('authError').style.display = 'none';
       document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
       document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
       document.getElementById('nameField').style.display = mode === 'signup' ? 'block' : 'none';
@@ -326,22 +336,51 @@
 
     function submitAuth() {
       const name = document.getElementById('authName').value.trim();
-      const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPassword').value.trim();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('authPassword').value;
       const err = document.getElementById('authError');
+      const accounts = getSavedAccounts();
 
-      if (!email || !email.includes('@') || pass.length < 4) {
-        err.textContent = 'Please enter a valid email address and password (min 4 characters).';
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        err.textContent = 'Please enter a valid email address.';
         err.style.display = 'block';
         return;
       }
-      if (authMode === 'signup' && !name) {
-        err.textContent = 'Please enter your full name.';
+      if (pass.length < 4) {
+        err.textContent = 'Password must be at least 4 characters.';
         err.style.display = 'block';
         return;
       }
 
-      currentUser = { name: name || email.split('@')[0], email };
+      if (authMode === 'signup') {
+        if (!name) {
+          err.textContent = 'Please enter your full name.';
+          err.style.display = 'block';
+          return;
+        }
+        if (accounts[email]) {
+          err.textContent = 'An account with this email already exists. Please switch to Log In.';
+          err.style.display = 'block';
+          return;
+        }
+        accounts[email] = { name, email, password: pass };
+        saveAccounts(accounts);
+        currentUser = { name, email };
+      } else {
+        const existing = accounts[email];
+        if (!existing) {
+          err.textContent = 'No account found with this email. Please create an account first.';
+          err.style.display = 'block';
+          return;
+        }
+        if (existing.password !== pass) {
+          err.textContent = 'Incorrect email or password. Please try again.';
+          err.style.display = 'block';
+          return;
+        }
+        currentUser = { name: existing.name, email: existing.email };
+      }
+
       localStorage.setItem('vidmake_user', JSON.stringify(currentUser));
       renderAuthUI();
       closeModal('authModal');
@@ -356,6 +395,7 @@
     function logoutUser() {
       currentUser = null;
       localStorage.removeItem('vidmake_user');
+      document.getElementById('studioAlert').style.display = 'none';
       renderAuthUI();
     }
 
@@ -389,10 +429,10 @@
       document.getElementById('payModal').style.display = 'flex';
     }
 
-    function copyWallet() {
+    function copyWallet(e) {
       const addr = document.getElementById('walletAddr').textContent;
       navigator.clipboard.writeText(addr);
-      const btn = event.target;
+      const btn = e.target;
       btn.textContent = 'Copied!';
       setTimeout(() => btn.textContent = 'Copy', 1500);
     }
