@@ -3,194 +3,410 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VidMake.io — AI Video Studio</title>
+  <title>VidMake.io – AI Video Studio</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0b0d17; color: #f8fafc; line-height: 1.5; }
+    
     header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 20px; border-bottom: 1px solid #1e293b; background: #0f1322;
-      position: sticky; top: 0; z-index: 10;
+      padding: 16px 24px; border-bottom: 1px solid #1e293b;
+      position: sticky; top: 0; background: rgba(11, 13, 23, 0.92); backdrop-filter: blur(10px); z-index: 20;
     }
-    .brand { font-size: 20px; font-weight: bold; color: #a78bfa; text-decoration: none; }
-    nav a { color: #cbd5e1; text-decoration: none; margin-left: 16px; font-size: 14px; }
-    .hero { max-width: 960px; margin: 40px auto; padding: 0 20px; text-align: center; }
-    .hero h1 { font-size: 36px; margin-bottom: 12px; color: #ffffff; }
-    .hero p { color: #94a3b8; max-width: 620px; margin: 0 auto 24px; }
+    .brand { font-size: 21px; font-weight: 800; color: #fff; text-decoration: none; letter-spacing: -0.5px; }
+    .brand span { color: #3b82f6; }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 500; }
+    nav a:hover { color: #fff; }
+
+    .auth-controls { display: flex; align-items: center; gap: 10px; }
+    .btn-ghost {
+      background: transparent; border: 1px solid #334155; color: #e2e8f0;
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: #64748b; color: #fff; }
+    .btn-primary {
+      background: #2563eb; border: none; color: #fff;
+      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .user-pill {
+      display: flex; align-items: center; gap: 8px; background: #111827;
+      border: 1px solid #1e293b; padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #93c5fd;
+    }
+
+    .hero { max-width: 960px; margin: 44px auto 28px; padding: 0 20px; text-align: center; }
+    .badge-top {
+      display: inline-block; background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #60a5fa; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: 38px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.6px; }
+    .hero p { color: #94a3b8; max-width: 620px; margin: 0 auto; font-size: 16px; }
+
     .studio-box {
-      max-width: 720px; margin: 0 auto 48px; background: #14192d;
-      border: 1px solid #28304d; border-radius: 14px; padding: 20px; text-align: left;
+      max-width: 740px; margin: 0 auto 54px; padding: 22px;
+      background: #111625; border: 1px solid #1e293b; border-radius: 16px;
     }
-    textarea, select, input {
-      width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155;
-      background: #0b0d17; color: #fff; margin-top: 8px; margin-bottom: 14px;
+    .studio-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: #94a3b8; }
+    textarea {
+      width: 100%; height: 110px; padding: 14px; border-radius: 10px;
+      border: 1px solid #28304d; background: #0b0d17; color: #fff; font-size: 14px; resize: none; margin-bottom: 14px;
     }
-    .btn {
-      display: inline-block; width: 100%; padding: 13px 18px; border: none;
-      border-radius: 8px; background: #7c3aed; color: #fff; font-weight: bold;
-      cursor: pointer; font-size: 15px;
+    textarea:focus { outline: none; border-color: #3b82f6; }
+    .studio-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+    select {
+      background: #0b0d17; color: #e2e8f0; border: 1px solid #28304d;
+      padding: 10px 12px; border-radius: 8px; font-size: 13px;
     }
-    .btn:hover { background: #6d28d9; }
-    .pricing { max-width: 900px; margin: 20px auto 60px; padding: 0 20px; text-align: center; }
-    .pricing h2 { font-size: 28px; margin-bottom: 24px; }
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-    .card {
-      background: #14192d; border: 1px solid #28304d; border-radius: 14px;
-      padding: 24px; text-align: left; position: relative;
+    .btn-generate {
+      background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; border: none;
+      padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
     }
-    .card.featured { border-color: #8b5cf6; }
-    .badge {
-      display: inline-block; background: #16a34a; color: #fff; font-size: 12px;
-      font-weight: bold; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    .btn-generate:hover { opacity: 0.95; }
+
+    .alert-box {
+      display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5; font-size: 13px;
     }
-    .price { font-size: 32px; font-weight: bold; margin: 10px 0; }
-    .strike { text-decoration: line-through; color: #94a3b8; font-size: 18px; margin-left: 8px; }
-    .card ul { list-style: none; margin: 16px 0 22px; color: #cbd5e1; font-size: 14px; }
-    .card li { margin-bottom: 8px; }
+
+    .pricing { max-width: 860px; margin: 0 auto 70px; padding: 0 20px; }
+    .pricing h2 { text-align: center; font-size: 28px; margin-bottom: 8px; }
+    .pricing-sub { text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 28px; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .plan-card {
+      background: #111625; border: 1px solid #1e293b; border-radius: 16px; padding: 24px; position: relative;
+    }
+    .plan-card.featured { border: 2px solid #3b82f6; }
+    .save-badge {
+      position: absolute; top: 16px; right: 16px; background: #16a34a; color: #fff;
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    }
+    .plan-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .plan-price { font-size: 34px; font-weight: 800; margin: 10px 0; }
+    .plan-price .old { font-size: 16px; color: #64748b; text-decoration: line-through; margin-right: 6px; }
+    .plan-price span { font-size: 14px; color: #94a3b8; font-weight: 500; }
+    .plan-list { list-style: none; margin: 16px 0 22px; color: #cbd5e1; font-size: 14px; }
+    .plan-list li { margin-bottom: 8px; }
+    .plan-btn {
+      width: 100%; padding: 12px; border-radius: 10px; border: none;
+      background: #2563eb; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .plan-btn:hover { background: #1d4ed8; }
+
+    /* Modals */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px); z-index: 50; align-items: center; justify-content: center; padding: 16px;
     }
     .modal {
-      background: #14192d; border: 1px solid #334155; border-radius: 14px;
-      max-width: 440px; width: 100%; padding: 22px; position: relative;
-      max-height: 92vh; overflow-y: auto;
+      background: #111625; border: 1px solid #28304d; border-radius: 16px;
+      width: 100%; max-width: 430px; padding: 22px; position: relative; max-height: 92vh; overflow-y: auto;
     }
-    .close-btn {
-      position: absolute; top: 12px; right: 14px; background: none; border: none;
-      color: #94a3b8; font-size: 22px; cursor: pointer;
+    .modal-close {
+      position: absolute; top: 14px; right: 14px; background: #1e293b; border: none;
+      color: #cbd5e1; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: 700;
     }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; background: #0b0d17; padding: 4px; border-radius: 10px; }
+    .tab-btn {
+      flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent;
+      color: #94a3b8; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: #2563eb; color: #fff; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; }
+    .field input {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #28304d;
+      background: #0b0d17; color: #fff; font-size: 14px;
+    }
+    .field input:focus { outline: none; border-color: #3b82f6; }
+
+    .linked-account {
+      background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd; padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 14px;
+    }
+    .qr-wrap {
+      background: #fff; padding: 10px; border-radius: 12px; width: 190px; margin: 12px auto; text-align: center;
+    }
+    .qr-wrap img { width: 100%; height: auto; display: block; border-radius: 6px; }
     .wallet-box {
-      background: #0b0d17; border: 1px dashed #64748b; padding: 10px;
-      border-radius: 8px; word-break: break-all; font-size: 13px; color: #e2e8f0;
-      margin: 8px 0 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #0b0d17; border: 1px solid #28304d; padding: 10px; border-radius: 8px; margin: 10px 0 14px;
     }
-    .qr-box {
-      background: #0b0d17; border: 1px solid #28304d; border-radius: 10px;
-      padding: 14px; text-align: center; color: #cbd5e1; font-size: 13px; margin-bottom: 12px;
+    .wallet-text { font-size: 11px; color: #e2e8f0; word-break: break-all; font-family: monospace; }
+    .copy-btn {
+      background: #1e293b; color: #fff; border: none; padding: 6px 10px; border-radius: 6px;
+      font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
-    .qr-box img {
-      max-width: 210px; width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto 8px;
+    .pay-error {
+      display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; font-size: 13px; font-weight: 600;
     }
-    .error-msg {
-      margin-top: 12px; padding: 12px; border-radius: 8px;
-      background: rgba(220, 38, 38, 0.18); border: 1px solid #ef4444;
-      color: #fca5a5; font-weight: bold; font-size: 14px; display: none;
-    }
-    .lock-alert {
-      margin-top: 14px; padding: 12px 14px; border-radius: 8px;
-      background: rgba(220, 38, 38, 0.16); border: 1px solid #ef4444;
-      color: #fecaca; font-size: 14px; font-weight: bold; display: none;
-    }
-    .lock-link {
-      display: inline-block; margin-top: 8px; color: #c4b5fd; text-decoration: underline; font-size: 13px;
+
+    footer { text-align: center; padding: 24px; border-top: 1px solid #1e293b; color: #64748b; font-size: 13px; }
+    @media (max-width: 600px) {
+      nav { display: none; }
+      .hero h1 { font-size: 28px; }
     }
   </style>
 </head>
 <body>
+
   <header>
-    <a class="brand" href="#">VidMake.io</a>
+    <a href="#" class="brand">VidMake<span>.io</span></a>
     <nav>
-      <a href="#studio">Studio</a>
+      <a href="#studio">AI Studio</a>
       <a href="#pricing">Pricing</a>
     </nav>
+    <div class="auth-controls" id="authHeader"></div>
   </header>
 
   <section class="hero" id="studio">
-    <h1>Turn text &amp; ideas into stunning AI videos in seconds.</h1>
-    <p>Create viral reels, ads, and cinematic clips effortlessly with VidMake.io.</p>
-
-    <div class="studio-box">
-      <label for="prompt">Describe your video</label>
-      <textarea id="prompt" rows="3" placeholder="Describe the scene, lighting, camera movement..."></textarea>
-
-      <label for="ratio">Aspect Ratio</label>
-      <select id="ratio">
-        <option value="16:9">16:9 (YouTube / Widescreen)</option>
-        <option value="9:16">9:16 (TikTok / Reels / Shorts)</option>
-        <option value="1:1">1:1 (Square)</option>
-      </select>
-
-      <button class="btn" type="button" onclick="handleCreateVideo()">Create Video</button>
-
-      <div class="lock-alert" id="studioLockAlert">
-        Paid plan required! You cannot generate videos without buying a paid plan (Weekly Pass $15 or Monthly Pro $25).
-        <br />
-        <a class="lock-link" href="#pricing" onclick="openModal('Weekly Pass', '$15')">Select a Paid Plan Now</a>
-      </div>
-    </div>
+    <div class="badge-top">Next-Gen Text & Image to Video Engine</div>
+    <h1>Create Cinematic AI Videos in Seconds</h1>
+    <p>Describe your scene, choose resolution and aspect ratio, and render studio-grade videos directly in your workspace.</p>
   </section>
+
+  <div class="studio-box">
+    <div class="studio-top">
+      <span>Prompt Studio</span>
+      <span id="workspaceStatus">Account: Guest (Sign in required)</span>
+    </div>
+    <textarea id="promptInput" placeholder="e.g., A futuristic neon cyber city in the rain at night, cinematic 4K drone shot, ultra realistic..."></textarea>
+    <div class="studio-controls">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <select>
+          <option>16:9 YouTube / Web</option>
+          <option>9:16 TikTok / Reels</option>
+          <option>1:1 Square</option>
+        </select>
+        <select>
+          <option>1080p HD (Pro)</option>
+          <option>4K Ultra HD</option>
+        </select>
+      </div>
+      <button class="btn-generate" onclick="handleCreateVideo()">Create Video</button>
+    </div>
+    <div class="alert-box" id="studioAlert"></div>
+  </div>
 
   <section class="pricing" id="pricing">
-    <h2>Simple Crypto Pricing (USDT)</h2>
+    <h2>Upgrade Your Workspace</h2>
+    <p class="pricing-sub">Instant activation linked to your VidMake.io account after USDT (TRC20) confirmation.</p>
     <div class="plans">
-      <div class="card">
-        <h3>Weekly Pass</h3>
-        <div class="price">$15 <span style="font-size:14px;color:#94a3b8;font-weight:normal;">/ week</span></div>
-        <ul>
-          <li>✓ Unlimited 1080p video generations</li>
-          <li>✓ Fast rendering queue</li>
-          <li>✓ Commercial usage rights</li>
+      <div class="plan-card">
+        <div class="plan-title">Weekly Pass</div>
+        <div class="plan-price">$15 <span>/ week</span></div>
+        <ul class="plan-list">
+          <li>✓ Full AI Video Generator Access</li>
+          <li>✓ 1080p Full HD Exports</li>
+          <li>✓ No Watermark</li>
+          <li>✓ Standard GPU Queue</li>
         </ul>
-        <button class="btn" type="button" onclick="openModal('Weekly Pass', '$15')">Choose Weekly Pass</button>
+        <button class="plan-btn" onclick="startCheckout('Weekly Pass', 15)">Select Weekly Pass</button>
       </div>
 
-      <div class="card featured">
-        <span class="badge">SAVE 58%</span>
-        <h3>Monthly Pro</h3>
-        <div class="price">$25 <span class="strike">$60</span> <span style="font-size:14px;color:#94a3b8;font-weight:normal;">/ month</span></div>
-        <ul>
-          <li>✓ Unlimited 4K video generations</li>
-          <li>✓ Priority GPU speed</li>
-          <li>✓ All AI styles &amp; commercial rights</li>
+      <div class="plan-card featured">
+        <div class="save-badge">SAVE 58%</div>
+        <div class="plan-title">Monthly Pro</div>
+        <div class="plan-price"><span class="old">$60</span>$25 <span>/ month</span></div>
+        <ul class="plan-list">
+          <li>✓ Unlimited AI Video Renders</li>
+          <li>✓ 4K Ultra HD & 60 FPS</li>
+          <li>✓ Priority Fast GPU Rendering</li>
+          <li>✓ Commercial Usage Rights</li>
         </ul>
-        <button class="btn" type="button" onclick="openModal('Monthly Pro', '$25')">Choose Monthly Pro</button>
+        <button class="plan-btn" onclick="startCheckout('Monthly Pro', 25)">Select Monthly Pro</button>
       </div>
     </div>
   </section>
 
-  <div class="modal-backdrop" id="paymentModal">
+  <footer>© 2026 VidMake.io AI Video Studio. All rights reserved.</footer>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
     <div class="modal">
-      <button class="close-btn" type="button" onclick="closeModal()">&times;</button>
-      <h3 id="modalTitle">Pay with USDT</h3>
-      <p style="color:#94a3b8;font-size:13px;margin-top:4px;">Send exact USDT amount to the wallet below:</p>
+      <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabSignup" onclick="switchAuthTab('signup')">Create Account</button>
+        <button class="tab-btn" id="tabLogin" onclick="switchAuthTab('login')">Log In</button>
+      </div>
+      <h3 id="authHeading" style="margin-bottom:6px;">Create your VidMake.io account</h3>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:14px;">Your plan and generated videos will be saved to this email.</p>
 
-      <div class="wallet-box" id="walletAddr">TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg</div>
+      <div class="field" id="nameField">
+        <label>Full Name</label>
+        <input type="text" id="authName" placeholder="Enter your name" />
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="authEmail" placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="authPassword" placeholder="••••••••" />
+      </div>
+      <div class="pay-error" id="authError" style="margin-bottom:10px;"></div>
+      <button class="plan-btn" id="authSubmitBtn" onclick="submitAuth()">Create Account & Continue</button>
+    </div>
+  </div>
 
-      <div class="qr-box">
-        <img id="qrImage" src="qr-image-1796485506929.jpeg" alt="Scan with Binance App to pay" />
-        <div>USDT Wallet: TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg</div>
+  <!-- Crypto Payment Modal -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('payModal')">✕</button>
+      <h3 style="margin-bottom:4px;" id="payPlanTitle">Complete Payment</h3>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Send exact USDT via <strong>TRON (TRC20)</strong> network.</p>
+
+      <div class="linked-account" id="linkedAccountText"></div>
+
+      <div style="text-align:center; font-size:24px; font-weight:800; color:#fff;" id="payAmountText">$25.00 USDT</div>
+
+      <div class="qr-wrap">
+        <img src="qr-image-1796485506929.jpeg" alt="USDT TRC20 QR Code" />
       </div>
 
-      <label for="txId">Transaction ID (TxID / Hash)</label>
-      <input id="txId" type="text" placeholder="Enter your transaction ID..." />
+      <div style="font-size:12px; color:#94a3b8;">USDT (TRC20) Deposit Address:</div>
+      <div class="wallet-box">
+        <span class="wallet-text" id="walletAddr">TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg</span>
+        <button class="copy-btn" onclick="copyWallet()">Copy</button>
+      </div>
 
-      <button class="btn" type="button" onclick="confirmPayment()">Confirm Payment</button>
-      <div class="error-msg" id="paymentError">Payment not received</div>
+      <div class="field">
+        <label>Transaction ID (TxID / Hash)</label>
+        <input type="text" id="txidInput" placeholder="Paste your TRON TxID here after sending..." />
+      </div>
+
+      <button class="plan-btn" onclick="confirmCryptoPayment()">Confirm Payment</button>
+      <div class="pay-error" id="payErrorBox">Payment not received. Please verify your USDT (TRC20) transfer and enter a valid Transaction ID (TxID).</div>
     </div>
   </div>
 
   <script>
+    let currentUser = JSON.parse(localStorage.getItem('vidmake_user') || 'null');
+    let authMode = 'signup';
+    let pendingPlan = null;
+
+    function renderAuthUI() {
+      const header = document.getElementById('authHeader');
+      const status = document.getElementById('workspaceStatus');
+      if (currentUser) {
+        header.innerHTML = `
+          <div class="user-pill">● ${currentUser.email}</div>
+          <button class="btn-ghost" onclick="logoutUser()">Log Out</button>
+        `;
+        status.textContent = `Account: ${currentUser.email} • Plan: Free (Upgrade Required)`;
+      } else {
+        header.innerHTML = `
+          <button class="btn-ghost" onclick="openAuth('login')">Log In</button>
+          <button class="btn-primary" onclick="openAuth('signup')">Sign Up</button>
+        `;
+        status.textContent = 'Account: Guest (Sign in required)';
+      }
+    }
+
+    function openAuth(mode) {
+      switchAuthTab(mode);
+      document.getElementById('authError').style.display = 'none';
+      document.getElementById('authModal').style.display = 'flex';
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('nameField').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('authHeading').textContent = mode === 'signup'
+        ? 'Create your VidMake.io account'
+        : 'Welcome back to VidMake.io';
+      document.getElementById('authSubmitBtn').textContent = mode === 'signup'
+        ? 'Create Account & Continue'
+        : 'Log In & Continue';
+    }
+
+    function submitAuth() {
+      const name = document.getElementById('authName').value.trim();
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPassword').value.trim();
+      const err = document.getElementById('authError');
+
+      if (!email || !email.includes('@') || pass.length < 4) {
+        err.textContent = 'Please enter a valid email address and password (min 4 characters).';
+        err.style.display = 'block';
+        return;
+      }
+      if (authMode === 'signup' && !name) {
+        err.textContent = 'Please enter your full name.';
+        err.style.display = 'block';
+        return;
+      }
+
+      currentUser = { name: name || email.split('@')[0], email };
+      localStorage.setItem('vidmake_user', JSON.stringify(currentUser));
+      renderAuthUI();
+      closeModal('authModal');
+
+      if (pendingPlan) {
+        const plan = pendingPlan;
+        pendingPlan = null;
+        openPaymentModal(plan.name, plan.price);
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem('vidmake_user');
+      renderAuthUI();
+    }
+
     function handleCreateVideo() {
-      const alertBox = document.getElementById('studioLockAlert');
+      const alertBox = document.getElementById('studioAlert');
+      if (!currentUser) {
+        pendingPlan = null;
+        openAuth('signup');
+        return;
+      }
+      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Please activate the <strong>Weekly Pass ($15)</strong> or <strong>Monthly Pro ($25)</strong> plan below to start rendering.`;
       alertBox.style.display = 'block';
+      document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function openModal(planName, amount) {
-      document.getElementById('modalTitle').textContent = planName + ' (' + amount + ' USDT)';
-      document.getElementById('txId').value = '';
-      document.getElementById('paymentError').style.display = 'none';
-      document.getElementById('paymentModal').style.display = 'flex';
+    function startCheckout(planName, price) {
+      if (!currentUser) {
+        pendingPlan = { name: planName, price };
+        openAuth('signup');
+        return;
+      }
+      openPaymentModal(planName, price);
     }
 
-    function closeModal() {
-      document.getElementById('paymentModal').style.display = 'none';
+    function openPaymentModal(planName, price) {
+      document.getElementById('payPlanTitle').textContent = `${planName} – Crypto Checkout`;
+      document.getElementById('payAmountText').textContent = `$${price}.00 USDT`;
+      document.getElementById('linkedAccountText').innerHTML = `Activating subscription for: <strong>${currentUser.email}</strong>`;
+      document.getElementById('txidInput').value = '';
+      document.getElementById('payErrorBox').style.display = 'none';
+      document.getElementById('payModal').style.display = 'flex';
     }
 
-    function confirmPayment() {
-      document.getElementById('paymentError').textContent = 'Payment not received';
-      document.getElementById('paymentError').style.display = 'block';
+    function copyWallet() {
+      const addr = document.getElementById('walletAddr').textContent;
+      navigator.clipboard.writeText(addr);
+      const btn = event.target;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
     }
+
+    function confirmCryptoPayment() {
+      const errBox = document.getElementById('payErrorBox');
+      errBox.style.display = 'block';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    renderAuthUI();
   </script>
 </body>
 </html>
