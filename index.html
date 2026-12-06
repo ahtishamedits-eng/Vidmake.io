@@ -88,6 +88,7 @@
     .plan-price span { font-size: 14px; color: #94a3b8; font-weight: 500; }
     .plan-list { list-style: none; margin: 16px 0 22px; color: #cbd5e1; font-size: 14px; }
     .plan-list li { margin-bottom: 8px; }
+    .plan-list li strong { color: #fff; }
     .plan-btn {
       width: 100%; padding: 12px; border-radius: 10px; border: none;
       background: #2563eb; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
@@ -125,6 +126,9 @@
     .linked-account {
       background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
       color: #93c5fd; padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 14px;
+    }
+    .plan-summary-note {
+      text-align: center; font-size: 12px; color: #93c5fd; margin-top: 4px; margin-bottom: 6px; font-weight: 600;
     }
     .qr-wrap {
       background: #fff; padding: 10px; border-radius: 12px; width: 190px; margin: 12px auto; text-align: center;
@@ -199,12 +203,12 @@
         <div class="plan-title">Weekly Pass</div>
         <div class="plan-price">$15 <span>/ week</span></div>
         <ul class="plan-list">
-          <li>✓ Full AI Video Generator Access</li>
+          <li>✓ <strong>3 Videos Daily</strong> generation limit</li>
           <li>✓ 1080p Full HD Exports</li>
           <li>✓ No Watermark</li>
           <li>✓ Standard GPU Queue</li>
         </ul>
-        <button class="plan-btn" onclick="startCheckout('Weekly Pass', 15)">Select Weekly Pass</button>
+        <button class="plan-btn" onclick="startCheckout('Weekly Pass', 15, '3 Videos Daily')">Select Weekly Pass</button>
       </div>
 
       <div class="plan-card featured">
@@ -212,12 +216,12 @@
         <div class="plan-title">Monthly Pro</div>
         <div class="plan-price"><span class="old">$60</span>$25 <span>/ month</span></div>
         <ul class="plan-list">
-          <li>✓ Unlimited AI Video Renders</li>
+          <li>✓ <strong>5 Videos Daily</strong> generation limit</li>
           <li>✓ 4K Ultra HD & 60 FPS</li>
           <li>✓ Priority Fast GPU Rendering</li>
           <li>✓ Commercial Usage Rights</li>
         </ul>
-        <button class="plan-btn" onclick="startCheckout('Monthly Pro', 25)">Select Monthly Pro</button>
+        <button class="plan-btn" onclick="startCheckout('Monthly Pro', 25, '5 Videos Daily')">Select Monthly Pro</button>
       </div>
     </div>
   </section>
@@ -262,6 +266,7 @@
       <div class="linked-account" id="linkedAccountText"></div>
 
       <div style="text-align:center; font-size:24px; font-weight:800; color:#fff;" id="payAmountText">$25.00 USDT</div>
+      <div class="plan-summary-note" id="payLimitText">Includes: 5 Videos Daily</div>
 
       <div class="qr-wrap">
         <img src="qr-image-1796485506929.jpeg" alt="USDT TRC20 QR Code" />
@@ -424,7 +429,7 @@
         if (pendingPlan) {
           const plan = pendingPlan;
           pendingPlan = null;
-          openPaymentModal(plan.name, plan.price);
+          openPaymentModal(plan.name, plan.price, plan.limitText);
         }
       } catch (e) {
         err.textContent = mapFirebaseError(e.code);
@@ -451,23 +456,24 @@
         openAuth('signup');
         return;
       }
-      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Please activate the <strong>Weekly Pass ($15)</strong> or <strong>Monthly Pro ($25)</strong> plan below to start rendering.`;
+      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Activate <strong>Weekly Pass ($15 — 3 Videos Daily)</strong> or <strong>Monthly Pro ($25 — 5 Videos Daily)</strong> below to start rendering.`;
       alertBox.style.display = 'block';
       document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function startCheckout(planName, price) {
+    function startCheckout(planName, price, limitText) {
       if (!currentUser) {
-        pendingPlan = { name: planName, price };
+        pendingPlan = { name: planName, price, limitText };
         openAuth('signup');
         return;
       }
-      openPaymentModal(planName, price);
+      openPaymentModal(planName, price, limitText);
     }
 
-    function openPaymentModal(planName, price) {
+    function openPaymentModal(planName, price, limitText) {
       document.getElementById('payPlanTitle').textContent = `${planName} – Crypto Checkout`;
       document.getElementById('payAmountText').textContent = `$${price}.00 USDT`;
+      document.getElementById('payLimitText').textContent = `Includes: ${limitText}`;
       document.getElementById('linkedAccountText').innerHTML = `Activating subscription for: <strong>${currentUser.email}</strong>`;
       document.getElementById('txidInput').value = '';
       document.getElementById('payErrorBox').style.display = 'none';
