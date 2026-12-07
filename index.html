@@ -82,11 +82,29 @@
       position: absolute; top: 16px; right: 16px; background: #16a34a; color: #fff;
       font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
     }
+    .cashback-badge {
+      position: absolute; top: 16px; right: 16px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    }
+    .cashback-box {
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 10px; padding: 10px 12px; margin: 12px 0 14px;
+    }
+    .cashback-title {
+      font-size: 13px; font-weight: 800; color: #fbbf24; margin-bottom: 3px;
+    }
+    .cashback-desc {
+      font-size: 12px; color: #fef3c7; line-height: 1.45;
+    }
+    .cashback-urgency {
+      display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700;
+      color: #fca5a5; background: rgba(239, 68, 68, 0.18); padding: 2px 8px; border-radius: 6px;
+    }
     .plan-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
     .plan-price { font-size: 34px; font-weight: 800; margin: 10px 0; }
     .plan-price .old { font-size: 16px; color: #64748b; text-decoration: line-through; margin-right: 6px; }
     .plan-price span { font-size: 14px; color: #94a3b8; font-weight: 500; }
-    .plan-list { list-style: none; margin: 16px 0 22px; color: #cbd5e1; font-size: 14px; }
+    .plan-list { list-style: none; margin: 14px 0 20px; color: #cbd5e1; font-size: 14px; }
     .plan-list li { margin-bottom: 8px; }
     .plan-list li strong { color: #fff; }
     .plan-btn {
@@ -117,11 +135,11 @@
     .tab-btn.active { background: #2563eb; color: #fff; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; }
-    .field input {
+    .field input, .field select {
       width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #28304d;
       background: #0b0d17; color: #fff; font-size: 14px;
     }
-    .field input:focus { outline: none; border-color: #3b82f6; }
+    .field input:focus, .field select:focus { outline: none; border-color: #3b82f6; }
 
     .linked-account {
       background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
@@ -179,6 +197,31 @@
       padding: 6px 0; border-bottom: 1px solid #1e293b; font-size: 13px;
     }
     .ep-row:last-child { border-bottom: none; }
+
+    .cb-payout-card {
+      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 10px; padding: 12px; margin-bottom: 12px;
+    }
+    .cb-payout-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px;
+    }
+    .cb-payout-title {
+      font-size: 13px; font-weight: 800; color: #fbbf24;
+    }
+    .cb-payout-sub {
+      font-size: 11px; color: #fde68a; margin-bottom: 10px; line-height: 1.4;
+    }
+    .wallet-toggle {
+      display: flex; gap: 8px; margin-bottom: 10px;
+    }
+    .wallet-opt-btn {
+      flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #28304d;
+      background: #0b0d17; color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .wallet-opt-btn.active {
+      border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); color: #fff;
+    }
+
     .region-notice {
       background: rgba(245, 158, 11, 0.14); border: 1px solid #f59e0b; color: #fcd34d;
       padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px;
@@ -235,9 +278,17 @@
     <h2>Upgrade Your Workspace</h2>
     <p class="pricing-sub">Instant activation linked to your VidMake.io account via USDT (TRC20) or Local Payments (EasyPaisa / PayPal).</p>
     <div class="plans">
-      <div class="plan-card">
+      <div class="plan-card" style="border: 2px solid #f59e0b;">
+        <div class="cashback-badge">90% CASHBACK</div>
         <div class="plan-title">Weekly Pass</div>
         <div class="plan-price">$15 <span>/ week</span></div>
+
+        <div class="cashback-box">
+          <div class="cashback-title">New User Welcome Offer: 90% Cashback!</div>
+          <div class="cashback-desc">First-time buyers who purchase this plan for <strong>4,150 Rs</strong> will receive <strong>3,700 Rs cashback</strong> directly back to their EasyPaisa or JazzCash account.</div>
+          <div class="cashback-urgency">⏳ Limited-time offer — only a short time remaining!</div>
+        </div>
+
         <ul class="plan-list">
           <li>✓ <strong>3 Videos Daily</strong> generation limit</li>
           <li>✓ Generated in <strong>Ultra HD</strong> quality</li>
@@ -374,6 +425,28 @@
             </div>
           </div>
 
+          <!-- 90% Cashback Account Section (Shown for $15 Weekly Pass) -->
+          <div class="cb-payout-card" id="cashbackPayoutBox" style="display:none;">
+            <div class="cb-payout-header">
+              <span class="cb-payout-title">🎁 Receive Your 3,700 Rs Cashback (90%)</span>
+            </div>
+            <div class="cb-payout-sub">
+              First-time offer: Select <strong>EasyPaisa</strong> or <strong>JazzCash</strong> below and enter your account details to receive <strong>3,700 Rs cashback</strong>. <em>(Only a short time remaining for this offer!)</em>
+            </div>
+            <div class="wallet-toggle">
+              <button type="button" class="wallet-opt-btn active" id="cbEpBtn" onclick="selectCashbackWallet('EasyPaisa')">EasyPaisa</button>
+              <button type="button" class="wallet-opt-btn" id="cbJcBtn" onclick="selectCashbackWallet('JazzCash')">JazzCash</button>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label id="cbNumberLabel">Your EasyPaisa Account Number (for 3,700 Rs Cashback)</label>
+              <input type="text" id="cbAccountNumber" placeholder="03XXXXXXXXX" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Your Account Title / Name</label>
+              <input type="text" id="cbAccountTitle" placeholder="Enter your account holder name" />
+            </div>
+          </div>
+
           <div class="field">
             <label>EasyPaisa Transaction ID (TID)</label>
             <input type="text" id="epTidInput" placeholder="Enter your EasyPaisa Transaction ID after sending..." />
@@ -420,6 +493,7 @@
     let currentUser = null;
     let authMode = 'signup';
     let pendingPlan = null;
+    let activePlanPrice = 15;
     let activePkrAmount = 4150;
 
     function renderAuthUI() {
@@ -562,7 +636,7 @@
         openAuth('signup');
         return;
       }
-      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Activate <strong>Weekly Pass ($15 / 4150 Rs — 3 Videos Daily, Ultra HD, 15 MB)</strong> or <strong>Monthly Pro ($25 / 6900 Rs — 5 Videos Daily, 4K Quality, 20 MB)</strong> below to start rendering.`;
+      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Activate <strong>Weekly Pass ($15 / 4,150 Rs — 90% First-Time Cashback: 3,700 Rs Back)</strong> or <strong>Monthly Pro ($25 / 6,900 Rs)</strong> below to start rendering.`;
       alertBox.style.display = 'block';
       document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
     }
@@ -577,6 +651,7 @@
     }
 
     function openPaymentModal(planName, price, pkrAmount, limitText) {
+      activePlanPrice = price;
       activePkrAmount = pkrAmount;
       document.getElementById('payPlanTitle').textContent = `${planName} – Checkout`;
       document.getElementById('payAmountText').textContent = `$${price}.00 USD (${pkrAmount} Rs)`;
@@ -586,6 +661,8 @@
 
       document.getElementById('txidInput').value = '';
       document.getElementById('epTidInput').value = '';
+      document.getElementById('cbAccountNumber').value = '';
+      document.getElementById('cbAccountTitle').value = '';
       document.getElementById('payErrorBox').style.display = 'none';
       document.getElementById('epErrorBox').style.display = 'none';
       document.getElementById('pkDetailsBox').style.display = 'none';
@@ -593,6 +670,7 @@
       document.getElementById('regPkBtn').classList.remove('active');
       document.getElementById('regInBtn').classList.remove('active');
       document.getElementById('regOtherBtn').classList.remove('active');
+      selectCashbackWallet('EasyPaisa');
 
       switchPayMethod('crypto');
       document.getElementById('payModal').style.display = 'flex';
@@ -613,12 +691,19 @@
 
       if (region === 'pk') {
         document.getElementById('epSendAmountText').textContent = `Send ${activePkrAmount} Rs`;
+        document.getElementById('cashbackPayoutBox').style.display = activePlanPrice === 15 ? 'block' : 'none';
         document.getElementById('pkDetailsBox').style.display = 'block';
         document.getElementById('otherRegionBox').style.display = 'none';
       } else {
         document.getElementById('pkDetailsBox').style.display = 'none';
         document.getElementById('otherRegionBox').style.display = 'block';
       }
+    }
+
+    function selectCashbackWallet(wallet) {
+      document.getElementById('cbEpBtn').classList.toggle('active', wallet === 'EasyPaisa');
+      document.getElementById('cbJcBtn').classList.toggle('active', wallet === 'JazzCash');
+      document.getElementById('cbNumberLabel').textContent = `Your ${wallet} Account Number (for 3,700 Rs Cashback)`;
     }
 
     function copyText(text, e) {
@@ -648,6 +733,7 @@
     window.startCheckout = startCheckout;
     window.switchPayMethod = switchPayMethod;
     window.selectLocalRegion = selectLocalRegion;
+    window.selectCashbackWallet = selectCashbackWallet;
     window.copyText = copyText;
     window.confirmCryptoPayment = confirmCryptoPayment;
     window.confirmLocalPayment = confirmLocalPayment;
