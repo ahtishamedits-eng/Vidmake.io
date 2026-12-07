@@ -103,16 +103,16 @@
     }
     .modal {
       background: #111625; border: 1px solid #28304d; border-radius: 16px;
-      width: 100%; max-width: 430px; padding: 22px; position: relative; max-height: 92vh; overflow-y: auto;
+      width: 100%; max-width: 440px; padding: 22px; position: relative; max-height: 92vh; overflow-y: auto;
     }
     .modal-close {
       position: absolute; top: 14px; right: 14px; background: #1e293b; border: none;
       color: #cbd5e1; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: 700;
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; background: #0b0d17; padding: 4px; border-radius: 10px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; background: #0b0d17; padding: 4px; border-radius: 10px; }
     .tab-btn {
       flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent;
-      color: #94a3b8; font-weight: 600; font-size: 13px; cursor: pointer;
+      color: #94a3b8; font-weight: 600; font-size: 12px; cursor: pointer;
     }
     .tab-btn.active { background: #2563eb; color: #fff; }
     .field { margin-bottom: 12px; }
@@ -125,20 +125,20 @@
 
     .linked-account {
       background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #93c5fd; padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 14px;
+      color: #93c5fd; padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 12px;
     }
     .plan-summary-note {
-      text-align: center; font-size: 12px; color: #93c5fd; margin-top: 4px; margin-bottom: 6px; font-weight: 600;
+      text-align: center; font-size: 12px; color: #93c5fd; margin-top: 2px; margin-bottom: 12px; font-weight: 600;
     }
     .qr-wrap {
-      background: #fff; padding: 10px; border-radius: 12px; width: 190px; margin: 12px auto; text-align: center;
+      background: #fff; padding: 10px; border-radius: 12px; width: 180px; margin: 10px auto; text-align: center;
     }
     .qr-wrap img { width: 100%; height: auto; display: block; border-radius: 6px; }
     .wallet-box {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #0b0d17; border: 1px solid #28304d; padding: 10px; border-radius: 8px; margin: 10px 0 14px;
+      background: #0b0d17; border: 1px solid #28304d; padding: 10px; border-radius: 8px; margin: 8px 0 12px;
     }
-    .wallet-text { font-size: 11px; color: #e2e8f0; word-break: break-all; font-family: monospace; }
+    .wallet-text { font-size: 12px; color: #e2e8f0; word-break: break-all; font-family: monospace; }
     .copy-btn {
       background: #1e293b; color: #fff; border: none; padding: 6px 10px; border-radius: 6px;
       font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
@@ -146,6 +146,34 @@
     .pay-error {
       display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px;
       background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; font-size: 13px; font-weight: 600;
+    }
+
+    /* Local Payment Region Selector */
+    .region-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+    .region-btn {
+      display: flex; justify-content: space-between; align-items: center;
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #28304d;
+      background: #0b0d17; color: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .region-btn:hover { border-color: #3b82f6; }
+    .region-btn.active { border-color: #22c55e; background: rgba(34, 197, 94, 0.12); color: #fff; }
+    .region-tag { font-size: 11px; color: #94a3b8; font-weight: 500; }
+
+    .ep-card {
+      background: #0b0d17; border: 1px solid #22c55e; border-radius: 10px; padding: 12px; margin-bottom: 12px;
+    }
+    .ep-badge {
+      display: inline-block; background: rgba(34, 197, 94, 0.18); color: #4ade80;
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+    }
+    .ep-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 0; border-bottom: 1px solid #1e293b; font-size: 13px;
+    }
+    .ep-row:last-child { border-bottom: none; }
+    .region-notice {
+      background: rgba(245, 158, 11, 0.14); border: 1px solid #f59e0b; color: #fcd34d;
+      padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px;
     }
 
     footer { text-align: center; padding: 24px; border-top: 1px solid #1e293b; color: #64748b; font-size: 13px; }
@@ -197,7 +225,7 @@
 
   <section class="pricing" id="pricing">
     <h2>Upgrade Your Workspace</h2>
-    <p class="pricing-sub">Instant activation linked to your VidMake.io account after USDT (TRC20) confirmation.</p>
+    <p class="pricing-sub">Instant activation linked to your VidMake.io account via USDT (TRC20) or Local Payments (EasyPaisa / PayPal).</p>
     <div class="plans">
       <div class="plan-card">
         <div class="plan-title">Weekly Pass</div>
@@ -256,35 +284,96 @@
     </div>
   </div>
 
-  <!-- Crypto Payment Modal -->
+  <!-- Payment Modal (Binance USDT + Local Payments EasyPaisa / PayPal) -->
   <div class="modal-backdrop" id="payModal">
     <div class="modal">
       <button class="modal-close" onclick="closeModal('payModal')">✕</button>
       <h3 style="margin-bottom:4px;" id="payPlanTitle">Complete Payment</h3>
-      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Send exact USDT via <strong>TRON (TRC20)</strong> network.</p>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Choose Crypto (Binance USDT) or Local Payment (EasyPaisa / PayPal).</p>
 
       <div class="linked-account" id="linkedAccountText"></div>
 
-      <div style="text-align:center; font-size:24px; font-weight:800; color:#fff;" id="payAmountText">$25.00 USDT</div>
+      <div style="text-align:center; font-size:24px; font-weight:800; color:#fff;" id="payAmountText">$25.00 USD</div>
       <div class="plan-summary-note" id="payLimitText">Includes: 5 Videos Daily • 4K Quality • 20 MB Video Size</div>
 
-      <div class="qr-wrap">
-        <img src="qr-image-1796485506929.jpeg" alt="USDT TRC20 QR Code" />
+      <!-- Payment Method Switcher -->
+      <div class="tabs">
+        <button class="tab-btn active" id="methodCryptoBtn" onclick="switchPayMethod('crypto')">USDT (Binance)</button>
+        <button class="tab-btn" id="methodLocalBtn" onclick="switchPayMethod('local')">Local (EasyPaisa / PayPal)</button>
       </div>
 
-      <div style="font-size:12px; color:#94a3b8;">USDT (TRC20) Deposit Address:</div>
-      <div class="wallet-box">
-        <span class="wallet-text" id="walletAddr">TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg</span>
-        <button class="copy-btn" onclick="copyWallet(event)">Copy</button>
+      <!-- Crypto Section -->
+      <div id="cryptoSection">
+        <div class="qr-wrap">
+          <img src="qr-image-1796485506929.jpeg" alt="USDT TRC20 QR Code" />
+        </div>
+
+        <div style="font-size:12px; color:#94a3b8;">USDT (TRC20) Deposit Address:</div>
+        <div class="wallet-box">
+          <span class="wallet-text" id="walletAddr">TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg</span>
+          <button class="copy-btn" onclick="copyText('TPZPinRxJjpJpYS9vcGxXCzdRKDC4ZwEhg', event)">Copy</button>
+        </div>
+
+        <div class="field">
+          <label>Transaction ID (TxID / Hash)</label>
+          <input type="text" id="txidInput" placeholder="Paste your TRON TxID here after sending..." />
+        </div>
+
+        <button class="plan-btn" onclick="confirmCryptoPayment()">Confirm Payment</button>
+        <div class="pay-error" id="payErrorBox">Payment not received. Please verify your USDT (TRC20) transfer and enter a valid Transaction ID (TxID).</div>
       </div>
 
-      <div class="field">
-        <label>Transaction ID (TxID / Hash)</label>
-        <input type="text" id="txidInput" placeholder="Paste your TRON TxID here after sending..." />
-      </div>
+      <!-- Local Payments Section -->
+      <div id="localSection" style="display:none;">
+        <div style="font-size:12px; color:#94a3b8; margin-bottom:8px;">Select your country / payment method:</div>
+        <div class="region-grid">
+          <button class="region-btn" id="regPkBtn" onclick="selectLocalRegion('pk')">
+            <span>🇵🇰 Pakistan (EasyPaisa)</span>
+            <span class="region-tag">Instant Local Transfer</span>
+          </button>
+          <button class="region-btn" id="regInBtn" onclick="selectLocalRegion('in')">
+            <span>🇮🇳 India (PayPal)</span>
+            <span class="region-tag">International</span>
+          </button>
+          <button class="region-btn" id="regOtherBtn" onclick="selectLocalRegion('other')">
+            <span>🌍 Other Country (PayPal)</span>
+            <span class="region-tag">Global</span>
+          </button>
+        </div>
 
-      <button class="plan-btn" onclick="confirmCryptoPayment()">Confirm Payment</button>
-      <div class="pay-error" id="payErrorBox">Payment not received. Please verify your USDT (TRC20) transfer and enter a valid Transaction ID (TxID).</div>
+        <!-- Pakistan EasyPaisa Details -->
+        <div id="pkDetailsBox" style="display:none;">
+          <div class="ep-card">
+            <div class="ep-badge">EasyPaisa Official Account</div>
+            <div class="ep-row">
+              <span style="color:#94a3b8;">EasyPaisa Number:</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <strong style="color:#fff; font-family:monospace;">03299159442</strong>
+                <button class="copy-btn" onclick="copyText('03299159442', event)">Copy</button>
+              </div>
+            </div>
+            <div class="ep-row">
+              <span style="color:#94a3b8;">Account Title:</span>
+              <strong style="color:#fff;">Ehtisham hashim</strong>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>EasyPaisa Transaction ID (TID)</label>
+            <input type="text" id="epTidInput" placeholder="Enter your EasyPaisa Transaction ID after sending..." />
+          </div>
+
+          <button class="plan-btn" onclick="confirmLocalPayment()">Confirm Payment</button>
+          <div class="pay-error" id="epErrorBox">Payment not received. Please verify your EasyPaisa transfer and enter a valid Transaction ID.</div>
+        </div>
+
+        <!-- India / Other Country Region Warning -->
+        <div id="otherRegionBox" style="display:none;">
+          <div class="region-notice">
+            Your detected region is <strong>Pakistan</strong>. If you are from Pakistan, please click on <strong>Pakistan (EasyPaisa)</strong> above to pay locally, or use <strong>USDT (Binance)</strong>.
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -471,26 +560,60 @@
     }
 
     function openPaymentModal(planName, price, limitText) {
-      document.getElementById('payPlanTitle').textContent = `${planName} – Crypto Checkout`;
-      document.getElementById('payAmountText').textContent = `$${price}.00 USDT`;
+      document.getElementById('payPlanTitle').textContent = `${planName} – Checkout`;
+      document.getElementById('payAmountText').textContent = `$${price}.00 USD`;
       document.getElementById('payLimitText').textContent = `Includes: ${limitText}`;
       document.getElementById('linkedAccountText').innerHTML = `Activating subscription for: <strong>${currentUser.email}</strong>`;
+
       document.getElementById('txidInput').value = '';
+      document.getElementById('epTidInput').value = '';
       document.getElementById('payErrorBox').style.display = 'none';
+      document.getElementById('epErrorBox').style.display = 'none';
+      document.getElementById('pkDetailsBox').style.display = 'none';
+      document.getElementById('otherRegionBox').style.display = 'none';
+      document.getElementById('regPkBtn').classList.remove('active');
+      document.getElementById('regInBtn').classList.remove('active');
+      document.getElementById('regOtherBtn').classList.remove('active');
+
+      switchPayMethod('crypto');
       document.getElementById('payModal').style.display = 'flex';
     }
 
-    function copyWallet(e) {
-      const addr = document.getElementById('walletAddr').textContent;
-      navigator.clipboard.writeText(addr);
+    function switchPayMethod(method) {
+      document.getElementById('methodCryptoBtn').classList.toggle('active', method === 'crypto');
+      document.getElementById('methodLocalBtn').classList.toggle('active', method === 'local');
+      document.getElementById('cryptoSection').style.display = method === 'crypto' ? 'block' : 'none';
+      document.getElementById('localSection').style.display = method === 'local' ? 'block' : 'none';
+    }
+
+    function selectLocalRegion(region) {
+      document.getElementById('regPkBtn').classList.toggle('active', region === 'pk');
+      document.getElementById('regInBtn').classList.toggle('active', region === 'in');
+      document.getElementById('regOtherBtn').classList.toggle('active', region === 'other');
+      document.getElementById('epErrorBox').style.display = 'none';
+
+      if (region === 'pk') {
+        document.getElementById('pkDetailsBox').style.display = 'block';
+        document.getElementById('otherRegionBox').style.display = 'none';
+      } else {
+        document.getElementById('pkDetailsBox').style.display = 'none';
+        document.getElementById('otherRegionBox').style.display = 'block';
+      }
+    }
+
+    function copyText(text, e) {
+      navigator.clipboard.writeText(text);
       const btn = e.target;
       btn.textContent = 'Copied!';
       setTimeout(() => btn.textContent = 'Copy', 1500);
     }
 
     function confirmCryptoPayment() {
-      const errBox = document.getElementById('payErrorBox');
-      errBox.style.display = 'block';
+      document.getElementById('payErrorBox').style.display = 'block';
+    }
+
+    function confirmLocalPayment() {
+      document.getElementById('epErrorBox').style.display = 'block';
     }
 
     function closeModal(id) {
@@ -503,8 +626,11 @@
     window.logoutUser = logoutUser;
     window.handleCreateVideo = handleCreateVideo;
     window.startCheckout = startCheckout;
-    window.copyWallet = copyWallet;
+    window.switchPayMethod = switchPayMethod;
+    window.selectLocalRegion = selectLocalRegion;
+    window.copyText = copyText;
     window.confirmCryptoPayment = confirmCryptoPayment;
+    window.confirmLocalPayment = confirmLocalPayment;
     window.closeModal = closeModal;
 
     renderAuthUI();
