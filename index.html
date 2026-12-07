@@ -159,6 +159,14 @@
     .region-btn.active { border-color: #22c55e; background: rgba(34, 197, 94, 0.12); color: #fff; }
     .region-tag { font-size: 11px; color: #94a3b8; font-weight: 500; }
 
+    .agent-banner {
+      background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #bfdbfe; padding: 9px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    }
+    .ep-amount-banner {
+      background: rgba(34, 197, 94, 0.16); border: 1px solid #22c55e; color: #86efac;
+      padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 800; text-align: center; margin-bottom: 10px;
+    }
     .ep-card {
       background: #0b0d17; border: 1px solid #22c55e; border-radius: 10px; padding: 12px; margin-bottom: 12px;
     }
@@ -236,7 +244,7 @@
           <li>✓ Only <strong>15 MB</strong> per video size</li>
           <li>✓ No Watermark</li>
         </ul>
-        <button class="plan-btn" onclick="startCheckout('Weekly Pass', 15, '3 Videos Daily • Ultra HD • 15 MB Video Size')">Select Weekly Pass</button>
+        <button class="plan-btn" onclick="startCheckout('Weekly Pass', 15, 4150, '3 Videos Daily • Ultra HD • 15 MB Video Size')">Select Weekly Pass</button>
       </div>
 
       <div class="plan-card featured">
@@ -249,7 +257,7 @@
           <li>✓ <strong>20 MB</strong> per video size</li>
           <li>✓ Priority Fast GPU Rendering</li>
         </ul>
-        <button class="plan-btn" onclick="startCheckout('Monthly Pro', 25, '5 Videos Daily • 4K Quality • 20 MB Video Size')">Select Monthly Pro</button>
+        <button class="plan-btn" onclick="startCheckout('Monthly Pro', 25, 6900, '5 Videos Daily • 4K Quality • 20 MB Video Size')">Select Monthly Pro</button>
       </div>
     </div>
   </section>
@@ -343,6 +351,14 @@
 
         <!-- Pakistan EasyPaisa Details -->
         <div id="pkDetailsBox" style="display:none;">
+          <div class="agent-banner">
+            Ehtisham Hashim is our trusted and official Pakistani agent.
+          </div>
+
+          <div class="ep-amount-banner" id="epSendAmountText">
+            Send 4150 Rs
+          </div>
+
           <div class="ep-card">
             <div class="ep-badge">EasyPaisa Official Account</div>
             <div class="ep-row">
@@ -404,6 +420,7 @@
     let currentUser = null;
     let authMode = 'signup';
     let pendingPlan = null;
+    let activePkrAmount = 4150;
 
     function renderAuthUI() {
       const header = document.getElementById('authHeader');
@@ -518,7 +535,7 @@
         if (pendingPlan) {
           const plan = pendingPlan;
           pendingPlan = null;
-          openPaymentModal(plan.name, plan.price, plan.limitText);
+          openPaymentModal(plan.name, plan.price, plan.pkrAmount, plan.limitText);
         }
       } catch (e) {
         err.textContent = mapFirebaseError(e.code);
@@ -545,24 +562,26 @@
         openAuth('signup');
         return;
       }
-      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Activate <strong>Weekly Pass ($15 — 3 Videos Daily, Ultra HD, 15 MB)</strong> or <strong>Monthly Pro ($25 — 5 Videos Daily, 4K Quality, 20 MB)</strong> below to start rendering.`;
+      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Activate <strong>Weekly Pass ($15 / 4150 Rs — 3 Videos Daily, Ultra HD, 15 MB)</strong> or <strong>Monthly Pro ($25 / 6900 Rs — 5 Videos Daily, 4K Quality, 20 MB)</strong> below to start rendering.`;
       alertBox.style.display = 'block';
       document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function startCheckout(planName, price, limitText) {
+    function startCheckout(planName, price, pkrAmount, limitText) {
       if (!currentUser) {
-        pendingPlan = { name: planName, price, limitText };
+        pendingPlan = { name: planName, price, pkrAmount, limitText };
         openAuth('signup');
         return;
       }
-      openPaymentModal(planName, price, limitText);
+      openPaymentModal(planName, price, pkrAmount, limitText);
     }
 
-    function openPaymentModal(planName, price, limitText) {
+    function openPaymentModal(planName, price, pkrAmount, limitText) {
+      activePkrAmount = pkrAmount;
       document.getElementById('payPlanTitle').textContent = `${planName} – Checkout`;
-      document.getElementById('payAmountText').textContent = `$${price}.00 USD`;
+      document.getElementById('payAmountText').textContent = `$${price}.00 USD (${pkrAmount} Rs)`;
       document.getElementById('payLimitText').textContent = `Includes: ${limitText}`;
+      document.getElementById('epSendAmountText').textContent = `Send ${pkrAmount} Rs`;
       document.getElementById('linkedAccountText').innerHTML = `Activating subscription for: <strong>${currentUser.email}</strong>`;
 
       document.getElementById('txidInput').value = '';
@@ -593,6 +612,7 @@
       document.getElementById('epErrorBox').style.display = 'none';
 
       if (region === 'pk') {
+        document.getElementById('epSendAmountText').textContent = `Send ${activePkrAmount} Rs`;
         document.getElementById('pkDetailsBox').style.display = 'block';
         document.getElementById('otherRegionBox').style.display = 'none';
       } else {
