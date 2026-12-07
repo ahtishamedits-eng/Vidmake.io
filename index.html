@@ -285,7 +285,7 @@
 
         <div class="cashback-box">
           <div class="cashback-title">New User Welcome Offer: 90% Cashback!</div>
-          <div class="cashback-desc">First-time buyers who purchase this plan for <strong>4,150 Rs</strong> will receive <strong>3,700 Rs cashback</strong> directly back to their EasyPaisa or JazzCash account.</div>
+          <div class="cashback-desc">First-time buyers who purchase this plan for <strong>4,150 Rs</strong> will receive <strong>3,700 Rs cashback</strong> directly in their EasyPaisa or JazzCash account <strong>within 2 minutes</strong>.</div>
           <div class="cashback-urgency">⏳ Limited-time offer — only a short time remaining!</div>
         </div>
 
@@ -431,7 +431,7 @@
               <span class="cb-payout-title">🎁 Receive Your 3,700 Rs Cashback (90%)</span>
             </div>
             <div class="cb-payout-sub">
-              First-time offer: Select <strong>EasyPaisa</strong> or <strong>JazzCash</strong> below and enter your account details to receive <strong>3,700 Rs cashback</strong>. <em>(Only a short time remaining for this offer!)</em>
+              First-time offer: Select <strong>EasyPaisa</strong> or <strong>JazzCash</strong> below and enter your account details to receive <strong>3,700 Rs cashback within 2 minutes</strong> in your account. <em>(Only a short time remaining for this offer!)</em>
             </div>
             <div class="wallet-toggle">
               <button type="button" class="wallet-opt-btn active" id="cbEpBtn" onclick="selectCashbackWallet('EasyPaisa')">EasyPaisa</button>
@@ -636,7 +636,7 @@
         openAuth('signup');
         return;
       }
-      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Activate <strong>Weekly Pass ($15 / 4,150 Rs — 90% First-Time Cashback: 3,700 Rs Back)</strong> or <strong>Monthly Pro ($25 / 6,900 Rs)</strong> below to start rendering.`;
+      alertBox.innerHTML = `<strong>Paid Plan Required (${currentUser.email}):</strong> Video generation is locked on free accounts. Activate <strong>Weekly Pass ($15 / 4,150 Rs — 90% Cashback: 3,700 Rs Back within 2 mins)</strong> or <strong>Monthly Pro ($25 / 6,900 Rs)</strong> below to start rendering.`;
       alertBox.style.display = 'block';
       document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
     }
